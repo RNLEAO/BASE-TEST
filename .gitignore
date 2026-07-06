@@ -1,0 +1,6 @@
+MDK/Out_File/
+MDK/*.uvgui.*
+MDK/*.uvoptx
+MDK/*.uvguix.*
+MDK/JLinkLog*.txt
+*.bak
