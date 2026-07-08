@@ -1,6 +1,6 @@
 #include "headfile.h"
 
-#define TEST_PWM              95
+#define TEST_PWM              90
 #define TEST_BOOT_MS         2000
 #define TEST_RUN_MS           800
 #define TEST_STOP_MS         1500

@@ -1,36 +1,36 @@
 #include "headfile.h"
 
-int16 Encor[2]={0};       //±àÂëÆ÷´æ´¢Êı¾İÊı×é   Êı×éÄ¬ÈÏ0ÊÇ×óÂÖ£¬1ÊÇÓÒÂÖ
-int16 Targetspeed[2]={0}; //Ä¿±êËÙ¶È
-uint8 speed_ctrl_flag=1;  //1Îª»ù´¡ËÙ¶È£¬2Îª×¼±¸³öÈë»·ËÙ¶È£¬3ÎªÔ²»·ËÙ¶È£¬4ÎªÆÂµÀËÙ¶È  5ÎªÖ±½ÇËÙ¶È 6ÎªÊ®×ÖËÙ¶È  7ÎªÕÏ°­  8ÎªÖ±µÀËÙ¶È
+int16 Encor[2]={0};       //ç¼–ç å™¨å­˜å‚¨æ•°æ®æ•°ç»„   æ•°ç»„é»˜è®¤0æ˜¯å·¦è½®ï¼Œ1æ˜¯å³è½®
+int16 Targetspeed[2]={0}; //ç›®æ ‡é€Ÿåº¦
+uint8 speed_ctrl_flag=1;  //1ä¸ºåŸºç¡€é€Ÿåº¦ï¼Œ2ä¸ºå‡†å¤‡å‡ºå…¥ç¯é€Ÿåº¦ï¼Œ3ä¸ºåœ†ç¯é€Ÿåº¦ï¼Œ4ä¸ºå¡é“é€Ÿåº¦  5ä¸ºç›´è§’é€Ÿåº¦ 6ä¸ºåå­—é€Ÿåº¦  7ä¸ºéšœç¢  8ä¸ºç›´é“é€Ÿåº¦
 int16 shur[2]={0};    //200    1.6                  //60*0.3  8*0.6 
-//ÔÚ¸ú²»ÉÏµÄÊ±ºò¿ÉÒÔ½«p¼õĞ¡µ½420
+//åœ¨è·Ÿä¸ä¸Šçš„æ—¶å€™å¯ä»¥å°†på‡å°åˆ°420
 //180   8      0.36
-float pid_canshu[4]={280,6,0,6000};  //ÔöÁ¿Ê½ËÙ¶È»·pid²ÎÊı220,32,0,220,32,0    400,45,0,400,45,0      240,48                400   54
+float pid_canshu[4]={280,6,0,6000};  //å¢é‡å¼é€Ÿåº¦ç¯pidå‚æ•°220,32,0,220,32,0    400,45,0,400,45,0      240,48                400   54
 //                     3.6     7.2     0.6
 //                        5.4   0.66
 //                        6.4  1.8
 //int16 speed_cotrl[7]={70,65,70,55,50,55,75};
 int16 speed_cotrl[7]={50,40,50,50,60,55,75};
 int16 speed_flag_cg=0;
-//»ù´¡ËÙ¶È¡¢³öÈë»·ËÙ¶È¡¢Ô²»·ËÙ¶È¡¢ÆÂµÀËÙ¶È¡¢Ö±½ÇËÙ¶È¡¢ÕÏ°­ËÙ¶È¡¢Ö±µÀËÙ¶È
+//åŸºç¡€é€Ÿåº¦ã€å‡ºå…¥ç¯é€Ÿåº¦ã€åœ†ç¯é€Ÿåº¦ã€å¡é“é€Ÿåº¦ã€ç›´è§’é€Ÿåº¦ã€éšœç¢é€Ÿåº¦ã€ç›´é“é€Ÿåº¦
 //1.592,0.216,4.484        1.62,0.36,3.84
 // 0.32,0.42,5.2/1    0.96,0.26,4.92/1    1.8,0.62,4.2/2    2.8,0.6,4.2/2   1.54,0.26,4.54/1
-float pid_turn_canshu[5]={1.24,0.32,4.324,0,720};       // 75    kdÊÇkpµÄ¼¸±¶0.25  0   1.2      2.5 0 4.8    3.6  0  -6
-float turn_n_pid_canshu[5]={0.148,0.00,0.0,15,90};         //×ªÏòÄÚ»·£¨½ÇËÙ¶È»·£©²ÎÊı  0.35        0.5
+float pid_turn_canshu[5]={1.24,0.32,4.324,0,720};       // 75    kdæ˜¯kpçš„å‡ å€0.25  0   1.2      2.5 0 4.8    3.6  0  -6
+float turn_n_pid_canshu[5]={0.148,0.00,0.0,15,90};         //è½¬å‘å†…ç¯ï¼ˆè§’é€Ÿåº¦ç¯ï¼‰å‚æ•°  0.35        0.5
 //float turn_n_pid_canshu[5]={0.268,0.00,0.0,15,90};
 float turn_mh_canshu[3]={0,0,0};
 float Angle_Target=0;
 float Last_error=0;
 int16 lv_sz[5]={0};
 int16 turn_error=0;
-int16 count12=0;          //ÖĞ¶Ï´¦Àí
+int16 count12=0;          //ä¸­æ–­å¤„ç†
 uint16 count_isr=0;
 int16 a,b; 
 uint8 flag_dZ=0;
 int16 qk_turn=0;
 
-//.......µç»ú¿ØÖÆº¯Êı........//
+//.......ç”µæœºæ§åˆ¶å‡½æ•°........//
 void Cotrl_pwm(int16 duty1,int16 duty2)
 {
 	if(duty1>0)   
@@ -57,7 +57,7 @@ void Cotrl_pwm(int16 duty1,int16 duty2)
 
 
 
-//..........±àÂëÆ÷²É¼¯.............//
+//..........ç¼–ç å™¨é‡‡é›†.............//
 void Encor_Get(void)
 {
 	
@@ -67,8 +67,8 @@ void Encor_Get(void)
 	ctimer_count_clean(EncorL);
 	ctimer_count_clean(EncorR);
 	
-	if(DIR_L==0)     //·½ÏòÒı½Å£¬Èç¹ûÎª¸º¾Í´¦Àí£¬ÎªÕıÊı²»´¦Àí£¬´ËÊ±ÒòÎª°²×ªµÄÎÊÌâ£¬µ±
-	{                //Õı×ªµÄÊ±ºò±àÂëÆ÷µÄÊıÖµÎª¸º£¬ËùÒÔ´ËÊ±ÌáÇ°¶Ô±àÂëÆ÷Æ÷½øĞĞÁË´¦Àí
+	if(DIR_L==0)     //æ–¹å‘å¼•è„šï¼Œå¦‚æœä¸ºè´Ÿå°±å¤„ç†ï¼Œä¸ºæ­£æ•°ä¸å¤„ç†ï¼Œæ­¤æ—¶å› ä¸ºå®‰è½¬çš„é—®é¢˜ï¼Œå½“
+	{                //æ­£è½¬çš„æ—¶å€™ç¼–ç å™¨çš„æ•°å€¼ä¸ºè´Ÿï¼Œæ‰€ä»¥æ­¤æ—¶æå‰å¯¹ç¼–ç å™¨å™¨è¿›è¡Œäº†å¤„ç†
 		a=-a;
 	}
 
@@ -82,7 +82,7 @@ void Encor_Get(void)
 	
 }
 
-//..........±àÂëÆ÷ÂË²¨.........//
+//..........ç¼–ç å™¨æ»¤æ³¢.........//
 int16 Encor_lvbo(int16 num,uint8 cs)
 {
 	uint8 i=0;
@@ -97,17 +97,17 @@ int16 Encor_lvbo(int16 num,uint8 cs)
 	
 	return result;
 }
-//.......´®¿Ú·¢ËÍº¯Êı......//
+//.......ä¸²å£å‘é€å‡½æ•°......//
 void Uart_Sendnum(int a,int b,int c,int d,int e,int f)
 {
 	char string_for_sent[30];
-	sprintf(string_for_sent,"d: %d,%d,%d,%d,%d,%d\n",(int)a,(int)b,(int)c,(int)d,(int)e,(int)f);  //½«Êı×Ö×ª»»Îª×Ö·û´®
+	sprintf(string_for_sent,"d: %d,%d,%d,%d,%d,%d\n",(int)a,(int)b,(int)c,(int)d,(int)e,(int)f);  //å°†æ•°å­—è½¬æ¢ä¸ºå­—ç¬¦ä¸²
 	wireless_uart_send_buff(string_for_sent,30);
 	memset(string_for_sent,0,30);
 }
-//........z×ªÏòÍâ»·.......//
+//........zè½¬å‘å¤–ç¯.......//
 float chabih=0;
-float Turn_cotrl(int16 num1,int16 num2,int16 num3,int16 num4)  //num1ºÍnum2ÊÇÁ½¸öµç¸ĞµÄÊıÖµ
+float Turn_cotrl(int16 num1,int16 num2,int16 num3,int16 num4)  //num1å’Œnum2æ˜¯ä¸¤ä¸ªç”µæ„Ÿçš„æ•°å€¼
 {
 
 	float testoutput;
@@ -119,8 +119,8 @@ float Turn_cotrl(int16 num1,int16 num2,int16 num3,int16 num4)  //num1ºÍnum2ÊÇÁ½¸
 	return testoutput;
 }
 
-//.......×ªÏòÄÚ»·........//
-float Turn_n_cotrl(int16 target)  //Îó²îÊÇ×ªÏòÍâ»·Êä³öµÄÖµ
+//.......è½¬å‘å†…ç¯........//
+float Turn_n_cotrl(int16 target)  //è¯¯å·®æ˜¯è½¬å‘å¤–ç¯è¾“å‡ºçš„å€¼
 {
 	float output=0;
 
@@ -129,7 +129,7 @@ float Turn_n_cotrl(int16 target)  //Îó²îÊÇ×ªÏòÍâ»·Êä³öµÄÖµ
 	return output;
 }
 
-//........·ÀÖ¹¶Â×ª........//
+//........é˜²æ­¢å µè½¬........//
 void avoid_dz(void)
 {
 	if((shur[0]+shur[1])!=0&&(a<2&&a>-2)&&(b<2&&b>-2)&&flag_dZ==0&&yuansu_flag!=4)
@@ -147,10 +147,10 @@ void avoid_dz(void)
 	}
 	
 }
-//.......³ö½ç¼ì²â.......//  ³öÏÖÁËÎÊÌâ
+//.......å‡ºç•Œæ£€æµ‹.......//  å‡ºç°äº†é—®é¢˜
 void che_protect(void)
 {
-	if((((adc_guiyi_num[4]<5&&adc_guiyi_num[5]<5)&&(adc_guiyi_num[1]<5)&&(adc_guiyi_num[6]<5)&&(adc_guiyi_num[0]<5))||(lp_jishu_flag==1))) //ÔÚ¼ÆËãÍêÁãÆ¯Ö®Ç°ºÍÔÚ¸ĞÓ¦²»µ½µç¸ĞÊ±Í£Ö¹
+	if((((adc_guiyi_num[4]<5&&adc_guiyi_num[5]<5)&&(adc_guiyi_num[1]<5)&&(adc_guiyi_num[6]<5)&&(adc_guiyi_num[0]<5))||(lp_jishu_flag==1))) //åœ¨è®¡ç®—å®Œé›¶æ¼‚ä¹‹å‰å’Œåœ¨æ„Ÿåº”ä¸åˆ°ç”µæ„Ÿæ—¶åœæ­¢
 	{
 			zj_flag_jf=1;
 			
@@ -178,8 +178,8 @@ void che_protect(void)
 	}
 }
 
-//......Í£³µ.......//
-//ÀûÓÃ±àÂëÆ÷»ı·ÖÀ´ÊµÏÖ
+//......åœè½¦.......//
+//åˆ©ç”¨ç¼–ç å™¨ç§¯åˆ†æ¥å®ç°
 void tiche_stop(void)
 {
 		if((uint16)bm_jf>1410)  //1410
@@ -190,10 +190,10 @@ void tiche_stop(void)
 }
 
 
-//...ËÙ¶È»·ºÍ×ªÏòÄÚ»·ÈÚºÏ....//
+//...é€Ÿåº¦ç¯å’Œè½¬å‘å†…ç¯èåˆ....//
 void Motor_turn_Ctrl(void)
 {
-	speed_ctrl();                //ÓÃÀ´¿ØÖÆËÙ¶È¾ö²ß
+	speed_ctrl();                //ç”¨æ¥æ§åˆ¶é€Ÿåº¦å†³ç­–
 	
 	shur[0]=Targetspeed[0]-turn_error;
 	shur[1]=Targetspeed[1]+turn_error;
@@ -208,40 +208,40 @@ void Motor_turn_Ctrl(void)
 	Cotrl_pwm(Speed1pid.output+Speed1pid.qkoutput,Speed2pid.output+Speed2pid.qkoutput);
 }
 
-//........ËÙ¶È¾ö²ßº¯Êı........//
+//........é€Ÿåº¦å†³ç­–å‡½æ•°........//
 void speed_ctrl(void)
 {
-	if(speed_ctrl_flag==1)    //»ù´¡ËÙ¶È
+	if(speed_ctrl_flag==1)    //åŸºç¡€é€Ÿåº¦
 	{
 			Targetspeed[0]=speed_cotrl[0];
 			Targetspeed[1]=speed_cotrl[0];
 	}
-	if(speed_ctrl_flag==2)    //×¼±¸Èë»·
+	if(speed_ctrl_flag==2)    //å‡†å¤‡å…¥ç¯
 	{
 			Targetspeed[0]=speed_cotrl[1];
 			Targetspeed[1]=speed_cotrl[1];
 	}
-	if(speed_ctrl_flag==3)    //ÔÚÔ²»·ÖĞ
+	if(speed_ctrl_flag==3)    //åœ¨åœ†ç¯ä¸­
 	{
 			Targetspeed[0]=speed_cotrl[2];
 			Targetspeed[1]=speed_cotrl[2];
 	}
-	if(speed_ctrl_flag==4)    //ÔÚÆÂµÀ
+	if(speed_ctrl_flag==4)    //åœ¨å¡é“
 	{
 			Targetspeed[0]=speed_cotrl[3];
 			Targetspeed[1]=speed_cotrl[3];
 	}
-	if(speed_ctrl_flag==5)    //ÔÚÖ±½Ç
+	if(speed_ctrl_flag==5)    //åœ¨ç›´è§’
 	{
 			Targetspeed[0]=speed_cotrl[4];
 			Targetspeed[1]=speed_cotrl[4];
 	}
-	if(speed_ctrl_flag==7)    //ÔÚÕÏ°­
+	if(speed_ctrl_flag==7)    //åœ¨éšœç¢
 	{
 			Targetspeed[0]=speed_cotrl[5];
 			Targetspeed[1]=speed_cotrl[5];
 	}
-	if(speed_ctrl_flag==8)    //ÔÚÖ±µÀ
+	if(speed_ctrl_flag==8)    //åœ¨ç›´é“
 	{
 			Targetspeed[0]=speed_cotrl[6];
 			Targetspeed[1]=speed_cotrl[6];
@@ -249,7 +249,7 @@ void speed_ctrl(void)
 }
 
 
-//.......ÔªËØ´¦Àíº¯Êı......//
+//.......å…ƒç´ å¤„ç†å‡½æ•°......//
 void yuansu_deal(void)
 {
 	
@@ -270,7 +270,7 @@ void yuansu_deal(void)
 		}
 	}
 
-	if(yuansu_flag==2)         //Óöµ½Ô²»·½øĞĞ´¦Àí
+	if(yuansu_flag==2)         //é‡åˆ°åœ†ç¯è¿›è¡Œå¤„ç†
 	{
 		cricle_cl();
 	}
@@ -297,26 +297,26 @@ int16 smooth_speed_realtime(int16 current_speed, uint8 cs)
 
 
 	
-//.........ÖĞ¶Ï¿ØÖÆº¯Êı..........//
+//.........ä¸­æ–­æ§åˆ¶å‡½æ•°..........//
 void ISR_cotrl(void)
 {
 	
 	ICM_getnum();	
-	ICM_jifen();              //ÍÓÂİÒÇ»ı·Ö
+	ICM_jifen();              //é™€èºä»ªç§¯åˆ†
 	
-	if(lp_jishu_flag==2)    //ÔÚ²É¼¯ÍêÁãÆ¯Ö®ºóÔÚÖ´ĞĞ   2
+	if(lp_jishu_flag==2)    //åœ¨é‡‡é›†å®Œé›¶æ¼‚ä¹‹ååœ¨æ‰§è¡Œ   2
 	{
 		count_isr++;
 		count12++;
 		if(count_isr%2==0)
 		{
-			Encor_Get();  //...Ö»ÄÜÔÚÕâÀï,²»È»³ÌĞò»á¿¨ËÀ.....//
-			Encor_jifen(); //±àÂëÆ÷»ı·Ö
+			Encor_Get();  //...åªèƒ½åœ¨è¿™é‡Œ,ä¸ç„¶ç¨‹åºä¼šå¡æ­».....//
+			Encor_jifen(); //ç¼–ç å™¨ç§¯åˆ†
 			           
 			if(count_isr%12==0)
 			{
-				Dianci_Num();              //µç´ÅÊı¾İ²É¼¯
-				Dianci_Guiyi();            //µç´Å¹éÒ»»¯´¦Àí
+				Dianci_Num();              //ç”µç£æ•°æ®é‡‡é›†
+				Dianci_Guiyi();            //ç”µç£å½’ä¸€åŒ–å¤„ç†
 				
 				yuansu_deal();
 //				Angle_Target=Turn_cotrl(adc_guiyi_num[0],adc_guiyi_num[4],adc_guiyi_num[1],adc_guiyi_num[5]);
