@@ -77,8 +77,8 @@ void Encor_Get(void)
 		b=-b;
 	}
 	
-	Encor[0]=(a+b)/2;
-	Encor[1]=(a+b)/2;
+	Encor[0]=a;
+	Encor[1]=b;
 	
 }
 
