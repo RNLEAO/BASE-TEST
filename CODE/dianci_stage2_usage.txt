@@ -1,0 +1,47 @@
+Stage 2 inductive-sensor branch usage
+
+Project:
+- Open MDK\\SEEKFREE_DIANCI_STAGE2.uvproj
+- Original SEEKFREE.uvproj and SEEKFREE_MOTOR_TEST.uvproj stay unchanged
+
+Goal of this branch:
+- Keep the chassis stopped
+- Read the four main inductive channels used by the existing steering path
+- Observe them through the wireless UART upper computer before any closed-loop run
+
+Default logical mapping:
+- L1 -> adc_num[0]
+- L2 -> adc_num[4]
+- L3 -> adc_num[1]
+- L4 -> adc_num[5]
+
+Keys:
+- key1: previous page
+- key2: next page
+- key3: capture current point as floor/background snapshot
+- key4: capture current point as line snapshot
+
+Page 0 (raw):
+- ch1..ch4: raw L1..L4
+- ch5: left sum
+- ch6: right sum
+
+Page 1 (normalized):
+- ch1..ch4: normalized L1..L4
+- ch5: weighted error preview
+- ch6: total normalized energy
+
+Page 2 (delta):
+- ch1..ch4: current raw minus floor snapshot
+- ch5: smallest line-floor gap among L1..L4
+- ch6: largest line-floor gap among L1..L4
+
+Suggested order:
+1. Use page 0 to confirm wiring and which physical probe changes first.
+2. Use page 1 to compare the four channels at working height.
+3. Press key3 on background, press key4 on line, then use page 2 to judge gap size.
+
+Notes:
+- This branch does not write EEPROM.
+- This branch does not start closed-loop motor control.
+- If the physical L1..L4 order differs, only update k_stage2_sensor_index in USER\\src\\main_dianci_stage2.c.
